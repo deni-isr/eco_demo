@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EcoShare — Profiili</title>
+<link rel="stylesheet" href="./style.css">
+<style>
+/* ══════════════════════════════════
+   PROFILE — page-specific styles
+══════════════════════════════════ */
+
+/* ── PROFILE HERO ── */
+.profile-hero {
+  background: white;
+  border-radius: var(--radius-xl);
+  padding: 36px 40px;
+  margin-bottom: 24px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  position: relative;
+  overflow: hidden;
+}
+
+.profile-hero::after {
+  content: '';
+  position: absolute;
+  top: -40px; right: -40px;
+  width: 220px; height: 220px;
+  background: radial-gradient(circle, rgba(52,199,89,0.08) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.profile-avatar-wrap { position: relative; flex-shrink: 0; }
+
+.profile-avatar {
+  width: 88px; height: 88px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32px;
+  font-weight: 800;
+  color: white;
+  box-shadow: 0 4px 20px rgba(102,126,234,0.3);
+  border: 3px solid white;
+}
+
+.profile-status-dot {
+  position: absolute;
+  bottom: 4px; right: 4px;
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  background: var(--green);
+  border: 3px solid white;
+}
+
+.profile-info { flex: 1; }
+
+.profile-name {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.6px;
+  margin-bottom: 4px;
+}
+
+.profile-handle {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-3);
+  margin-bottom: 10px;
+}
+
+.profile-bio {
+  font-size: 14px;
+  color: var(--text-2);
+  font-weight: 500;
+  line-height: 1.5;
+  margin-bottom: 14px;
+  max-width: 400px;
+}
+
+.profile-tags {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.profile-tag {
+  padding: 4px 11px;
+  border-radius: var(--radius-pill);
+  background: var(--fill-1);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-3);
+  border: 1px solid var(--border);
+}
+
+.profile-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* ── STATS ── */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.stat-card {
+  background: white;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  padding: 20px 18px;
+  text-align: center;
+  box-shadow: var(--shadow-xs);
+  transition: transform 0.2s, box-shadow 0.2s;
+  animation: cardIn 0.4s ease both;
+}
+
+.stat-card:nth-child(1) { animation-delay: 0.05s; }
+.stat-card:nth-child(2) { animation-delay: 0.10s; }
+.stat-card:nth-child(3) { animation-delay: 0.15s; }
+.stat-card:nth-child(4) { animation-delay: 0.20s; }
+
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.stat-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+
+.stat-icon {
+  font-size: 26px;
+  margin-bottom: 8px;
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));
+}
+
+.stat-number {
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -1px;
+  color: var(--text-1);
+  margin-bottom: 2px;
+}
+
+.stat-number.green { color: var(--green); }
+
+.stat-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-3);
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+/* ── TWO COLUMN ── */
+.two-col {
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  gap: 20px;
+  align-items: start;
+}
+
+/* ── CARD PANEL ── */
+.panel {
+  background: white;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.panel-header {
+  padding: 20px 22px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.panel-title {
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.3px;
+}
+
+.panel-action {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--green);
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+/* ── LISTING ROW ── */
+.listing-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 22px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.listing-row:last-child { border-bottom: none; }
+.listing-row:hover { background: var(--fill-1); }
+
+.listing-thumb {
+  width: 52px; height: 52px;
+  border-radius: var(--radius);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  flex-shrink: 0;
+}
+
+.listing-info { flex: 1; min-width: 0; }
+.listing-name { font-size: 14.5px; font-weight: 700; margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.listing-sub  { font-size: 12px; font-weight: 500; color: var(--text-3); display: flex; align-items: center; gap: 8px; }
+
+.listing-stat { text-align: right; flex-shrink: 0; }
+.listing-views { font-size: 13px; font-weight: 700; color: var(--text-1); }
+.listing-views-label { font-size: 11px; color: var(--text-4); font-weight: 500; }
+
+/* ── SETTINGS PANEL ── */
+.settings-list { padding: 8px 0; }
+
+.settings-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 22px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.settings-row:hover { background: var(--fill-1); }
+
+.settings-icon {
+  width: 36px; height: 36px;
+  border-radius: var(--radius);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  font-size: 17px;
+}
+
+.settings-icon.blue   { background: #e3f2fd; }
+.settings-icon.green  { background: var(--green-light); }
+.settings-icon.orange { background: #fff3e0; }
+.settings-icon.red    { background: #ffebee; }
+.settings-icon.purple { background: #f3e5f5; }
+
+.settings-text { flex: 1; }
+.settings-label { font-size: 14.5px; font-weight: 600; margin-bottom: 2px; }
+.settings-desc  { font-size: 12px; color: var(--text-3); font-weight: 500; }
+
+.settings-chevron { color: var(--text-4); }
+.settings-chevron svg { width: 14px; height: 14px; }
+
+.settings-sep {
+  height: 1px;
+  background: var(--border);
+  margin: 4px 22px;
+}
+
+/* ── ACHIEVEMENT STRIP ── */
+.achievements {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 24px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+.achievements::-webkit-scrollbar { display: none; }
+
+.achievement {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  box-shadow: var(--shadow-xs);
+}
+
+.achievement-icon { font-size: 24px; }
+.achievement-label { font-size: 12.5px; font-weight: 700; color: var(--text-1); white-space: nowrap; }
+.achievement-sub   { font-size: 11px; color: var(--text-3); font-weight: 500; white-space: nowrap; }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ NAVBAR ═══════════════ -->
+<nav class="navbar">
+  <div class="navbar-inner">
+    <a href="./index.html" class="nav-logo">
+      <div class="nav-logo-mark">
+        <svg viewBox="0 0 24 24"><path d="M17 8C8 10 5.9 16.17 3.82 19.5c-.19.31.27.73.54.43C5.07 18.5 7.34 17 9 17c1.66 0 2.99 1.5 5 1.5 4 0 7-3.5 7-7 0-.47-.09-.92-.22-1.35C19.48 9.37 18.34 8 17 8z"/></svg>
+      </div>
+      <span class="nav-logo-text">EcoShare</span>
+    </a>
+
+    <div class="nav-links">
+      <a href="./index.html"  class="nav-link">Etusivu</a>
+      <a href="#"           class="nav-link">Kategoriat</a>
+      <a href="#"           class="nav-link">Tietoa meistä</a>
+    </div>
+
+    <div class="nav-actions">
+      <a href="./profile.html" class="nav-avatar active" title="Profiili" style="box-shadow:0 0 0 3px rgba(52,199,89,0.35);border-color:var(--green)">MS</a>
+      <a href="./lisaa.html" class="btn-primary">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Lisää ilmoitus
+      </a>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══════════════ PAGE ═══════════════ -->
+<main class="page">
+
+  <!-- PROFILE HERO -->
+  <div class="profile-hero">
+    <div class="profile-avatar-wrap">
+      <div class="profile-avatar">MS</div>
+      <div class="profile-status-dot"></div>
+    </div>
+
+    <div class="profile-info">
+      <div class="profile-name">Mikko S.</div>
+      <div class="profile-handle">@mikko_helsinki · Jäsen 2023</div>
+      <div class="profile-bio">Korjaan mielelläni vanhoja laitteita ja pyrin antamaan tavaroille uuden elämän. Olen lahjoittanut yli 40 esinettä!</div>
+      <div class="profile-tags">
+        <span class="profile-tag">🔧 Korjaaja</span>
+        <span class="profile-tag">♻️ Kierrättäjä</span>
+        <span class="profile-tag">Helsinki</span>
+      </div>
+    </div>
+
+    <div class="profile-actions">
+      <button class="btn-primary" onclick="showToast('✏️  Muokkaa profiilia')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        Muokkaa
+      </button>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon">📦</div>
+      <div class="stat-number">12</div>
+      <div class="stat-label">Ilmoitusta</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">♻️</div>
+      <div class="stat-number green">43</div>
+      <div class="stat-label">Pelastettu</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">⭐</div>
+      <div class="stat-number">4.9</div>
+      <div class="stat-label">Arvosana</div>
+    </div>
+  </div>
+
+  <!-- TWO COLUMN -->
+  <div class="two-col">
+
+    <!-- MY LISTINGS -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title">Omat ilmoitukset</div>
+        <a href="./lisaa.html" class="panel-action btn-primary" style="font-size:12px;padding:6px 14px;">+ Uusi</a>
+      </div>
+
+      <!-- Row 1 -->
+      <div class="listing-row">
+        <div class="listing-thumb" style="background:linear-gradient(135deg,#fff8f2,#ffe0c0)">☕</div>
+        <div class="listing-info">
+          <div class="listing-name">Moccamaster KB 741</div>
+          <div class="listing-sub">
+            <span class="badge badge-repair" style="font-size:9px;padding:2px 7px"><span class="badge-dot"></span>Kaipaa korjausta</span>
+            Helsinki
+          </div>
+        </div>
+        <div class="listing-stat">
+          <div class="listing-views">142</div>
+          <div class="listing-views-label">katselua</div>
+        </div>
+      </div>
+
+      <!-- Row 2 -->
+      <div class="listing-row">
+        <div class="listing-thumb" style="background:linear-gradient(135deg,#f5fff8,#d0f0e0)">🪴</div>
+        <div class="listing-info">
+          <div class="listing-name">Monstera-kasvi</div>
+          <div class="listing-sub">
+            <span class="badge badge-donate" style="font-size:9px;padding:2px 7px"><span class="badge-dot"></span>Lahjoitetaan</span>
+            Helsinki
+          </div>
+        </div>
+        <div class="listing-stat">
+          <div class="listing-views">87</div>
+          <div class="listing-views-label">katselua</div>
+        </div>
+      </div>
+
+      <!-- Row 3 -->
+      <div class="listing-row">
+        <div class="listing-thumb" style="background:linear-gradient(135deg,#f0f5ff,#d5e6ff)">📚</div>
+        <div class="listing-info">
+          <div class="listing-name">Kirjapino (5 kpl)</div>
+          <div class="listing-sub">
+            <span class="badge badge-donate" style="font-size:9px;padding:2px 7px"><span class="badge-dot"></span>Lahjoitetaan</span>
+            Helsinki
+          </div>
+        </div>
+        <div class="listing-stat">
+          <div class="listing-views">54</div>
+          <div class="listing-views-label">katselua</div>
+        </div>
+      </div>
+
+      <!-- Row 4 -->
+      <div class="listing-row">
+        <div class="listing-thumb" style="background:linear-gradient(135deg,#f3e5f5,#e0c0f0)">🎸</div>
+        <div class="listing-info">
+          <div class="listing-name">Akustinen kitara</div>
+          <div class="listing-sub">
+            <span class="badge badge-sell" style="font-size:9px;padding:2px 7px"><span class="badge-dot"></span>Myydään</span>
+            Helsinki
+          </div>
+        </div>
+        <div class="listing-stat">
+          <div class="listing-views">211</div>
+          <div class="listing-views-label">katselua</div>
+        </div>
+      </div>
+
+    </div>
+
+    </div>
+
+  </div>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove('show'), 2800);
+}
+</script>
+</body>
+</html>

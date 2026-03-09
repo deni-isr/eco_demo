@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EcoShare — Tietoa meistä</title>
+<link rel="stylesheet" href="./style.css">
+<style>
+/* ══════════════════════════════════
+   TIETOA MEISTÄ — page styles
+══════════════════════════════════ */
+
+/* ── HERO ── */
+.about-hero {
+  background: linear-gradient(160deg, #f0fff6 0%, #e8f8ed 50%, #d0f5dc 100%);
+  border-radius: var(--radius-xl);
+  padding: 72px 64px;
+  margin-bottom: 28px;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(52,199,89,0.15);
+}
+
+.about-hero::before {
+  content: '';
+  position: absolute;
+  top: -80px; right: -80px;
+  width: 480px; height: 480px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(52,199,89,0.13) 0%, transparent 65%);
+  pointer-events: none;
+}
+
+.about-hero::after {
+  content: '';
+  position: absolute;
+  bottom: -60px; left: 30%;
+  width: 300px; height: 300px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(52,199,89,0.08) 0%, transparent 65%);
+  pointer-events: none;
+}
+
+.about-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: rgba(52,199,89,0.15);
+  color: var(--green-dark);
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  margin-bottom: 22px;
+  position: relative;
+  z-index: 1;
+}
+
+.about-eyebrow svg { width: 13px; height: 13px; }
+
+.about-hero-title {
+  font-size: 52px;
+  font-weight: 800;
+  letter-spacing: -1.4px;
+  line-height: 1.1;
+  color: var(--text-1);
+  margin-bottom: 20px;
+  max-width: 700px;
+  position: relative;
+  z-index: 1;
+}
+
+.about-hero-title em { font-style: normal; color: var(--green); }
+
+.about-hero-lead {
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--text-2);
+  line-height: 1.7;
+  max-width: 640px;
+  position: relative;
+  z-index: 1;
+}
+
+/* ── GRID ── */
+.about-grid {
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  gap: 24px;
+  align-items: start;
+  margin-bottom: 28px;
+}
+
+/* ── MAIN CONTENT CARD ── */
+.about-content {
+  background: white;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.about-section {
+  padding: 36px 40px;
+  border-bottom: 1px solid var(--border);
+  animation: secIn 0.5s ease both;
+}
+
+.about-section:last-child { border-bottom: none; }
+.about-section:nth-child(1) { animation-delay: 0.05s; }
+.about-section:nth-child(2) { animation-delay: 0.12s; }
+.about-section:nth-child(3) { animation-delay: 0.19s; }
+
+@keyframes secIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.about-section-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--green);
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.about-section-label::before {
+  content: '';
+  width: 20px; height: 2px;
+  background: var(--green);
+  border-radius: 99px;
+  display: inline-block;
+}
+
+.about-section-title {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.6px;
+  color: var(--text-1);
+  margin-bottom: 16px;
+  line-height: 1.2;
+}
+
+.about-body {
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--text-2);
+  line-height: 1.8;
+}
+
+.about-body p { margin-bottom: 16px; }
+.about-body p:last-child { margin-bottom: 0; }
+
+.about-body strong { color: var(--text-1); font-weight: 700; }
+
+.about-body em {
+  font-style: normal;
+  background: var(--green-light);
+  color: var(--green-dark);
+  padding: 1px 6px;
+  border-radius: 5px;
+  font-weight: 600;
+}
+
+/* Pull quote */
+.pull-quote {
+  margin: 20px 0;
+  padding: 20px 24px;
+  background: var(--fill-1);
+  border-left: 4px solid var(--green);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--text-1);
+  font-style: italic;
+  line-height: 1.6;
+}
+
+/* ── SIDEBAR ── */
+.about-sidebar { display: flex; flex-direction: column; gap: 16px; }
+
+/* Impact counter cards */
+.impact-panel {
+  background: white;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.impact-header {
+  padding: 18px 22px 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.impact-header-title { font-size: 15px; font-weight: 800; letter-spacing: -0.2px; }
+
+.impact-grid { padding: 16px 22px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+.impact-item { text-align: center; }
+
+.impact-number {
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -1px;
+  color: var(--green);
+  line-height: 1;
+  margin-bottom: 4px;
+}
+
+.impact-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-3);
+  line-height: 1.3;
+}
+
+/* Values */
+.values-panel {
+  background: white;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.values-header { padding: 18px 22px 14px; border-bottom: 1px solid var(--border); }
+.values-header-title { font-size: 15px; font-weight: 800; letter-spacing: -0.2px; }
+
+.value-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 14px 22px;
+  border-bottom: 1px solid var(--border);
+  transition: background 0.15s;
+  animation: valIn 0.4s ease both;
+}
+
+.value-item:last-child { border-bottom: none; }
+.value-item:hover { background: var(--fill-1); }
+.value-item:nth-child(1) { animation-delay: 0.1s; }
+.value-item:nth-child(2) { animation-delay: 0.17s; }
+.value-item:nth-child(3) { animation-delay: 0.24s; }
+
+@keyframes valIn {
+  from { opacity: 0; transform: translateX(10px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+.value-icon {
+  width: 40px; height: 40px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  font-size: 19px;
+  flex-shrink: 0;
+}
+
+.value-icon-green  { background: var(--green-light); }
+.value-icon-orange { background: #fff3e0; }
+.value-icon-blue   { background: #e3f2fd; }
+
+.value-text-title { font-size: 14px; font-weight: 700; color: var(--text-1); margin-bottom: 2px; }
+.value-text-desc  { font-size: 12.5px; font-weight: 500; color: var(--text-3); line-height: 1.4; }
+
+/* Team panel */
+.team-panel {
+  background: white;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.team-header { padding: 18px 22px 14px; border-bottom: 1px solid var(--border); }
+.team-header-title { font-size: 15px; font-weight: 800; letter-spacing: -0.2px; }
+
+.team-member {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 22px;
+  border-bottom: 1px solid var(--border);
+  transition: background 0.15s;
+}
+
+.team-member:last-child { border-bottom: none; }
+.team-member:hover { background: var(--fill-1); }
+
+.team-avatar {
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  font-weight: 800;
+  color: white;
+  flex-shrink: 0;
+}
+
+.team-info-name { font-size: 13.5px; font-weight: 700; color: var(--text-1); margin-bottom: 1px; }
+.team-info-role { font-size: 11.5px; font-weight: 500; color: var(--text-3); }
+
+/* ── CTA STRIP ── */
+.cta-strip {
+  background: var(--green);
+  border-radius: var(--radius-xl);
+  padding: 48px 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 8px 32px rgba(52,199,89,0.3);
+}
+
+.cta-strip::before {
+  content: '';
+  position: absolute;
+  top: -60px; right: -60px;
+  width: 300px; height: 300px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.08);
+  pointer-events: none;
+}
+
+.cta-strip::after {
+  content: '';
+  position: absolute;
+  bottom: -40px; left: 40%;
+  width: 200px; height: 200px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.06);
+  pointer-events: none;
+}
+
+.cta-text { position: relative; z-index: 1; }
+
+.cta-title {
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.7px;
+  color: white;
+  margin-bottom: 8px;
+}
+
+.cta-sub { font-size: 16px; font-weight: 500; color: rgba(255,255,255,0.8); }
+
+.cta-actions {
+  display: flex;
+  gap: 12px;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 1;
+}
+
+.cta-btn-white {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 13px 24px;
+  background: white;
+  color: var(--green-dark);
+  border: none;
+  border-radius: var(--radius-pill);
+  font-size: 15px;
+  font-weight: 700;
+  font-family: var(--font);
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform 0.2s cubic-bezier(.34,1.56,.64,1), box-shadow 0.15s;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.12);
+  white-space: nowrap;
+}
+
+.cta-btn-white:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.18); }
+.cta-btn-white:active { transform: scale(0.97); }
+
+.cta-btn-outline {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 13px 24px;
+  background: transparent;
+  color: white;
+  border: 2px solid rgba(255,255,255,0.5);
+  border-radius: var(--radius-pill);
+  font-size: 15px;
+  font-weight: 700;
+  font-family: var(--font);
+  cursor: pointer;
+  text-decoration: none;
+  transition: border-color 0.15s, background 0.15s, transform 0.15s;
+  white-space: nowrap;
+}
+
+.cta-btn-outline:hover { border-color: white; background: rgba(255,255,255,0.1); transform: translateY(-1px); }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ NAVBAR ═══════════════ -->
+<nav class="navbar">
+  <div class="navbar-inner">
+    <a href="./index.html" class="nav-logo">
+      <div class="nav-logo-mark">
+        <svg viewBox="0 0 24 24"><path d="M17 8C8 10 5.9 16.17 3.82 19.5c-.19.31.27.73.54.43C5.07 18.5 7.34 17 9 17c1.66 0 2.99 1.5 5 1.5 4 0 7-3.5 7-7 0-.47-.09-.92-.22-1.35C19.48 9.37 18.34 8 17 8z"/></svg>
+      </div>
+      <span class="nav-logo-text">EcoShare</span>
+    </a>
+
+    <div class="nav-links">
+      <a href="./index.html"   class="nav-link">Etusivu</a>
+      <a href="#"            class="nav-link">Kategoriat</a>
+      <a href="./tietoa.html"  class="nav-link active">Tietoa meistä</a>
+    </div>
+
+    <div class="nav-actions">
+      <a href="./profile.html" class="nav-avatar">MS</a>
+      <a href="./lisaa.html" class="btn-primary">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Lisää ilmoitus
+      </a>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══════════════ PAGE ═══════════════ -->
+<main class="page">
+
+  <!-- HERO -->
+  <div class="about-hero">
+    <div class="about-eyebrow">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17 8C8 10 5.9 16.17 3.82 19.5c-.19.31.27.73.54.43C5.07 18.5 7.34 17 9 17c1.66 0 2.99 1.5 5 1.5 4 0 7-3.5 7-7 0-.47-.09-.92-.22-1.35C19.48 9.37 18.34 8 17 8z"/></svg>
+      Meistä — EcoShare
+    </div>
+    <h1 class="about-hero-title">
+      Me emme vain kierrätä —<br><em>me luomme uutta elämää.</em>
+    </h1>
+    <p class="about-hero-lead">
+      EcoShare on suomalainen kiertotaloussovellus, jonka missiona on pidentää tavaroiden elinkaarta ja vähentää tarpeetonta kulutusta.
+    </p>
+  </div>
+
+  <!-- MAIN GRID -->
+  <div class="about-grid">
+
+    <!-- ════ CONTENT ════ -->
+    <div class="about-content">
+
+      <!-- SECTION: Mission -->
+      <div class="about-section">
+        <div class="about-section-label">Missio</div>
+        <div class="about-section-title">Jokainen tavara ansaitsee toisen mahdollisuuden</div>
+        <div class="about-body">
+          <p>
+            <strong>EcoShare on suomalainen kiertotaloussovellus</strong>, jonka missiona on pidentää tavaroiden elinkaarta ja vähentää tarpeetonta kulutusta. Uskomme, että jokainen rikkinäinen kahvinkeitin tai kulunut huonekalu ansaitsee <em>toisen mahdollisuuden</em>.
+          </p>
+          <p>
+            Alustamme <strong>yhdistää kaksi maailmaa</strong>: ihmiset, jotka haluavat luopua ylimääräisestä tavarasta vastuullisesti, sekä taitavat korjaajat, jotka näkevät potentiaalia siellä, missä muut näkevät jätettä.
+          </p>
+        </div>
+      </div>
+
+      <!-- SECTION: How we work -->
+      <div class="about-section">
+        <div class="about-section-label">Miten toimimme</div>
+        <div class="about-section-title">Korjaamisesta helpompaa kuin koskaan</div>
+        <div class="about-body">
+          <p>
+            EcoShare tekee korjaamisesta ja uusiokäytöstä helpompaa kuin koskaan aiemmin tarjoamalla <strong>selkeät työkalut vianmääritykseen</strong> ja suoran yhteydenpidon harrastajien välillä.
+          </p>
+          <p>
+            Jokainen ilmoitus voi sisältää yksityiskohtaisen vikadiagnoosin, jolloin korjaaja tietää heti, mihin tarttua. Whatsapp-yhteys tekee sopimisesta vaivatonta ja nopeaa — ilman ylimääräisiä välikäsiä.
+          </p>
+        </div>
+      </div>
+
+      <!-- SECTION: Vision -->
+      <div class="about-section">
+        <div class="about-section-label">Visio</div>
+        <div class="about-section-title">Yhdessä, yksi korjaus kerrallaan</div>
+        <div class="about-body">
+          <p>
+            Me emme vain kierrätä – me luomme uutta elämää. <strong>Yhdessä voimme pienentää hiilijalanjälkeämme</strong>, yksi korjaus kerrallaan.
+          </p>
+          <p>
+            Tavoitteenamme on rakentaa Suomen johtava kiertotalousyhteisö, jossa tavarat liikkuvat tehokkaasti niitä tarvitseville ja korjaukset löytävät tekijänsä. Jokainen pelastettu esine on askel kohti kestävämpää Suomea.
+          </p>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ════ SIDEBAR ════ -->
+    <div class="about-sidebar">
+
+      <!-- Values -->
+      <div class="values-panel">
+        <div class="values-header">
+          <div class="values-header-title">💡 Arvomme</div>
+        </div>
+        <div class="value-item">
+          <div class="value-icon value-icon-green">♻️</div>
+          <div>
+            <div class="value-text-title">Kestävyys</div>
+            <div class="value-text-desc">Pidennetään tavaroiden elinkaarta järjestelmällisesti</div>
+          </div>
+        </div>
+        <div class="value-item">
+          <div class="value-icon value-icon-orange">🤝</div>
+          <div>
+            <div class="value-text-title">Yhteisöllisyys</div>
+            <div class="value-text-desc">Yhdistämme ihmiset ja taidot paikallisesti</div>
+          </div>
+        </div>
+        <div class="value-item">
+          <div class="value-icon value-icon-blue">🔍</div>
+          <div>
+            <div class="value-text-title">Läpinäkyvyys</div>
+            <div class="value-text-desc">Selkeä vikadiagnoosi joka ilmoituksessa</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</main>
+
+<div class="toast" id="toast"></div>
+<script>
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove('show'), 2800);
+}
+</script>
+</body>
+</html>

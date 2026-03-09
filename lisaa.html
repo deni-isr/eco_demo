@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EcoShare — Lisää ilmoitus</title>
+<link rel="stylesheet" href="./style.css">
+<style>
+/* ══════════════════════════════════
+   LISÄÄ — page-specific styles
+══════════════════════════════════ */
+
+.lisaa-layout {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 24px;
+  align-items: start;
+}
+
+/* ── FORM PANEL ── */
+.form-panel {
+  background: white;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.form-section {
+  padding: 28px 30px;
+  border-bottom: 1px solid var(--border);
+}
+
+.form-section:last-child { border-bottom: none; }
+
+.form-section-title {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--text-4);
+  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.form-section-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* ── UPLOAD ZONE ── */
+.upload-zone {
+  border: 2px dashed var(--fill-3);
+  border-radius: var(--radius-lg);
+  padding: 40px 24px;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+  background: var(--fill-1);
+  position: relative;
+}
+
+.upload-zone:hover, .upload-zone.drag { border-color: var(--green); background: var(--green-light); }
+.upload-zone input { display: none; }
+
+.upload-icon {
+  font-size: 36px;
+  margin-bottom: 10px;
+  display: block;
+  transition: transform 0.2s;
+}
+
+.upload-zone:hover .upload-icon { transform: scale(1.1) translateY(-3px); }
+
+.upload-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-1);
+  margin-bottom: 4px;
+}
+
+.upload-sub { font-size: 13px; color: var(--text-3); font-weight: 500; }
+.upload-sub span { color: var(--green); font-weight: 700; cursor: pointer; }
+
+/* Image previews */
+.preview-strip {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+
+.preview-thumb {
+  width: 72px; height: 72px;
+  border-radius: var(--radius);
+  object-fit: cover;
+  border: 2px solid var(--border);
+  position: relative;
+  animation: previewIn 0.25s ease;
+  overflow: hidden;
+}
+
+@keyframes previewIn {
+  from { opacity: 0; transform: scale(0.8); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+.preview-placeholder {
+  width: 72px; height: 72px;
+  border-radius: var(--radius);
+  background: var(--fill-1);
+  border: 2px dashed var(--fill-3);
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+
+.preview-placeholder:hover { border-color: var(--green); }
+
+/* ── FORM FIELDS ── */
+.field { margin-bottom: 18px; }
+.field:last-child { margin-bottom: 0; }
+
+.field-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-2);
+  margin-bottom: 7px;
+  letter-spacing: -0.1px;
+}
+
+.field-label .req { color: var(--red); margin-left: 2px; }
+
+.field-input,
+.field-select,
+.field-textarea {
+  width: 100%;
+  background: var(--fill-1);
+  border: 1.5px solid transparent;
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  font-size: 15px;
+  font-weight: 500;
+  font-family: var(--font);
+  color: var(--text-1);
+  outline: none;
+  transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+  -webkit-appearance: none;
+}
+
+.field-input::placeholder,
+.field-textarea::placeholder { color: var(--text-4); }
+
+.field-input:focus,
+.field-select:focus,
+.field-textarea:focus {
+  background: white;
+  border-color: var(--green);
+  box-shadow: 0 0 0 4px rgba(52,199,89,0.12);
+}
+
+.field-textarea { resize: vertical; min-height: 100px; line-height: 1.6; }
+
+.field-select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23aeaeb2' stroke-width='2.5' stroke-linecap='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  padding-right: 36px;
+  cursor: pointer;
+}
+
+/* Field hint */
+.field-hint { font-size: 12px; color: var(--text-3); font-weight: 500; margin-top: 5px; }
+
+/* Two column fields */
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 18px; }
+
+/* Condition selector */
+.condition-group { display: flex; gap: 8px; }
+
+.condition-btn {
+  flex: 1;
+  padding: 10px 8px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  background: white;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: var(--font);
+  color: var(--text-3);
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.15s;
+}
+
+.condition-btn:hover { border-color: var(--green); color: var(--green); }
+.condition-btn.selected { border-color: var(--green); background: var(--green-light); color: var(--green-dark); }
+
+/* Type selector */
+.type-group { display: flex; gap: 8px; }
+
+.type-btn {
+  flex: 1;
+  padding: 12px 10px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  background: white;
+  font-size: 13px;
+  font-weight: 700;
+  font-family: var(--font);
+  color: var(--text-2);
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.2s cubic-bezier(.34,1.3,.64,1);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.type-btn:hover { transform: translateY(-2px); box-shadow: var(--shadow-sm); border-color: var(--text-3); }
+.type-btn.selected-repair  { border-color: #e65100; background: #fff3e0; color: #e65100; }
+.type-btn.selected-donate  { border-color: var(--green); background: var(--green-light); color: var(--green-dark); }
+.type-btn.selected-sell    { border-color: var(--blue); background: #e3f2fd; color: #0d47a1; }
+.type-btn-icon { font-size: 20px; }
+
+/* ── SIDEBAR ── */
+.sidebar { display: flex; flex-direction: column; gap: 16px; }
+
+.sidebar-panel {
+  background: white;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.sidebar-header {
+  padding: 16px 20px 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.sidebar-title { font-size: 15px; font-weight: 800; letter-spacing: -0.3px; }
+
+.tip-list { padding: 10px 20px 16px; display: flex; flex-direction: column; gap: 12px; }
+
+.tip-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-2);
+  line-height: 1.5;
+  animation: tipIn 0.3s ease both;
+}
+
+.tip-item:nth-child(1) { animation-delay: 0.1s; }
+.tip-item:nth-child(2) { animation-delay: 0.15s; }
+.tip-item:nth-child(3) { animation-delay: 0.2s; }
+.tip-item:nth-child(4) { animation-delay: 0.25s; }
+
+@keyframes tipIn {
+  from { opacity: 0; transform: translateX(8px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+.tip-icon { font-size: 17px; flex-shrink: 0; margin-top: 1px; }
+
+/* Preview card */
+.preview-card {
+  margin: 16px 20px;
+  background: var(--fill-1);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  transition: all 0.25s;
+}
+
+.preview-card-img {
+  height: 100px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 36px;
+  background: linear-gradient(135deg,#f5f0ff,#e8deff);
+  transition: all 0.25s;
+}
+
+.preview-card-body { padding: 12px 14px; }
+.preview-card-title { font-size: 14px; font-weight: 700; margin-bottom: 4px; color: var(--text-1); }
+.preview-card-sub   { font-size: 12px; color: var(--text-3); font-weight: 500; }
+
+/* ── SUBMIT SECTION ── */
+.submit-section { padding: 24px 30px; display: flex; gap: 12px; align-items: center; }
+
+.submit-btn {
+  flex: 1;
+  padding: 15px;
+  background: var(--green);
+  color: white;
+  border: none;
+  border-radius: var(--radius-lg);
+  font-size: 16px;
+  font-weight: 700;
+  font-family: var(--font);
+  cursor: pointer;
+  transition: background 0.15s, transform 0.2s cubic-bezier(.34,1.56,.64,1), box-shadow 0.15s;
+  box-shadow: 0 3px 14px rgba(52,199,89,0.32);
+}
+
+.submit-btn:hover { background: #2fb350; transform: translateY(-2px); box-shadow: 0 6px 22px rgba(52,199,89,0.38); }
+.submit-btn:active { transform: scale(0.97); }
+
+.draft-btn {
+  padding: 15px 20px;
+  background: var(--fill-1);
+  color: var(--text-2);
+  border: none;
+  border-radius: var(--radius-lg);
+  font-size: 15px;
+  font-weight: 600;
+  font-family: var(--font);
+  cursor: pointer;
+  transition: background 0.15s;
+  white-space: nowrap;
+}
+
+.draft-btn:hover { background: var(--fill-2); }
+
+/* ── SUCCESS OVERLAY ── */
+.success-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.45);
+  backdrop-filter: blur(8px);
+  z-index: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s;
+}
+
+.success-overlay.open { opacity: 1; pointer-events: all; }
+
+.success-card {
+  background: white;
+  border-radius: var(--radius-xl);
+  padding: 48px 40px;
+  text-align: center;
+  max-width: 380px;
+  width: 100%;
+  box-shadow: var(--shadow-xl);
+  transform: scale(0.9) translateY(20px);
+  transition: transform 0.38s cubic-bezier(.32,1.2,.64,1);
+}
+
+.success-overlay.open .success-card { transform: scale(1) translateY(0); }
+
+.success-icon { font-size: 56px; margin-bottom: 14px; display: block; }
+.success-title { font-size: 24px; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 8px; }
+.success-sub { font-size: 15px; color: var(--text-3); font-weight: 500; margin-bottom: 26px; line-height: 1.5; }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ NAVBAR ═══════════════ -->
+<nav class="navbar">
+  <div class="navbar-inner">
+    <a href="./index.html" class="nav-logo">
+      <div class="nav-logo-mark">
+        <svg viewBox="0 0 24 24"><path d="M17 8C8 10 5.9 16.17 3.82 19.5c-.19.31.27.73.54.43C5.07 18.5 7.34 17 9 17c1.66 0 2.99 1.5 5 1.5 4 0 7-3.5 7-7 0-.47-.09-.92-.22-1.35C19.48 9.37 18.34 8 17 8z"/></svg>
+      </div>
+      <span class="nav-logo-text">EcoShare</span>
+    </a>
+
+    <div class="nav-links">
+      <a href="./index.html"  class="nav-link">Etusivu</a>
+      <a href="#"           class="nav-link">Kategoriat</a>
+      <a href="#"           class="nav-link">Tietoa meistä</a>
+    </div>
+
+    <div class="nav-actions">
+      <a href="./profile.html" class="nav-avatar">MS</a>
+      <a href="./lisaa.html" class="btn-primary" style="background:#1a7a38">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Lisää ilmoitus
+      </a>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══════════════ PAGE HEADER ═══════════════ -->
+<div style="background:white;border-bottom:1px solid var(--border)">
+  <div style="max-width:1200px;margin:0 auto;padding:24px 32px;display:flex;align-items:center;gap:16px">
+    <a href="./index.html" style="display:flex;align-items:center;gap:5px;font-size:13px;font-weight:600;color:var(--text-3);text-decoration:none;transition:color 0.15s" onmouseover="this.style.color='var(--text-1)'" onmouseout="this.style.color='var(--text-3)'">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
+      Takaisin
+    </a>
+    <svg width="4" height="4" viewBox="0 0 4 4"><circle cx="2" cy="2" r="2" fill="#d1d1d6"/></svg>
+    <div>
+      <span style="font-size:20px;font-weight:800;letter-spacing:-0.4px">Uusi ilmoitus</span>
+    </div>
+    <!-- Step indicator -->
+    <div style="margin-left:auto;display:flex;align-items:center;gap:6px">
+      <div id="step1dot" style="width:8px;height:8px;border-radius:50%;background:var(--green);transition:all 0.3s"></div>
+      <div style="width:24px;height:2px;background:var(--fill-3);border-radius:99px"></div>
+      <div id="step2dot" style="width:8px;height:8px;border-radius:50%;background:var(--fill-3);transition:all 0.3s"></div>
+      <div style="width:24px;height:2px;background:var(--fill-3);border-radius:99px"></div>
+      <div id="step3dot" style="width:8px;height:8px;border-radius:50%;background:var(--fill-3);transition:all 0.3s"></div>
+      <span style="font-size:12px;font-weight:600;color:var(--text-3);margin-left:6px" id="stepLabel">Vaihe 1/3</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ PAGE ═══════════════ -->
+<main class="page" style="padding-top:28px">
+  <div class="lisaa-layout">
+
+    <!-- ════ FORM ════ -->
+    <div class="form-panel">
+
+      <!-- IMAGE UPLOAD -->
+      <div class="form-section">
+        <div class="form-section-title">Kuvat</div>
+        <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()" ondragover="handleDrag(event,true)" ondragleave="handleDrag(event,false)" ondrop="handleDrop(event)">
+          <input type="file" id="fileInput" accept="image/*" multiple onchange="handleFiles(event)">
+          <span class="upload-icon">📷</span>
+          <div class="upload-title">Vedä kuvat tähän</div>
+          <div class="upload-sub">tai <span>selaa tiedostoja</span> · JPG, PNG, WEBP</div>
+        </div>
+        <div class="preview-strip" id="previewStrip">
+          <div class="preview-placeholder" onclick="document.getElementById('fileInput').click()">+</div>
+        </div>
+      </div>
+
+      <!-- TYPE SELECT -->
+      <div class="form-section">
+        <div class="form-section-title">Ilmoitustyyppi</div>
+        <div class="type-group">
+          <button class="type-btn" id="typeRepair" onclick="selectType('repair')">
+            <span class="type-btn-icon">🔧</span>
+            Kaipaa korjausta
+          </button>
+          <button class="type-btn" id="typeDonate" onclick="selectType('donate')">
+            <span class="type-btn-icon">♻️</span>
+            Lahjoitetaan
+          </button>
+          <button class="type-btn" id="typeSell" onclick="selectType('sell')">
+            <span class="type-btn-icon">🏷️</span>
+            Myydään
+          </button>
+        </div>
+      </div>
+
+      <!-- BASIC INFO -->
+      <div class="form-section">
+        <div class="form-section-title">Perustiedot</div>
+
+        <div class="field">
+          <label class="field-label">Otsikko <span class="req">*</span></label>
+          <input class="field-input" type="text" placeholder="esim. Moccamaster kahvinkeitin" id="titleInput" oninput="updatePreview()">
+          <div class="field-hint">Ole tarkka — hyvä otsikko saa enemmän huomiota</div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label class="field-label">Kategoria <span class="req">*</span></label>
+            <select class="field-select" id="categorySelect">
+              <option value="">Valitse...</option>
+              <option>Kodinkoneet</option>
+              <option>Huonekalut</option>
+              <option>Urheilu</option>
+              <option>Vaatteet</option>
+              <option>Kirjat</option>
+              <option>Työkalut</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field-label">Sijaintikaupunki <span class="req">*</span></label>
+            <select class="field-select">
+              <option value="">Valitse...</option>
+              <option>Helsinki</option>
+              <option>Espoo</option>
+              <option>Vantaa</option>
+              <option>Tampere</option>
+              <option>Turku</option>
+              <option>Oulu</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field-label">Kuvaus</label>
+          <textarea class="field-textarea" placeholder="Kerro tuotteesta tarkemmin. Mitä vikoja? Mistä se on peräisin? Minkä ikäinen?"></textarea>
+        </div>
+      </div>
+
+      <!-- CONDITION -->
+      <div class="form-section">
+        <div class="form-section-title">Kunto</div>
+        <div class="condition-group" id="conditionGroup">
+          <button class="condition-btn" onclick="selectCondition(this)">Uusi</button>
+          <button class="condition-btn" onclick="selectCondition(this)">Hyvä</button>
+          <button class="condition-btn" onclick="selectCondition(this)">Kohtalainen</button>
+          <button class="condition-btn" onclick="selectCondition(this)">Heikko</button>
+        </div>
+      </div>
+
+      <!-- CONTACT -->
+      <div class="form-section">
+        <div class="form-section-title">Yhteystieto</div>
+        <div class="field">
+          <label class="field-label">Puhelinnumero (WhatsApp) <span class="req">*</span></label>
+          <input class="field-input" type="tel" placeholder="+358 40 123 4567">
+        </div>
+      </div>
+
+      <!-- SUBMIT -->
+      <div class="submit-section">
+        <button class="submit-btn" onclick="submitForm()">Julkaise ilmoitus ✓</button>
+        <button class="draft-btn" onclick="saveDraft()">Tallenna luonnos</button>
+      </div>
+
+    </div>
+
+    <!-- ════ SIDEBAR ════ -->
+    <div class="sidebar">
+
+      <!-- TIPS -->
+      <div class="sidebar-panel">
+        <div class="sidebar-header">
+          <div class="sidebar-title">💡 Vinkkejä</div>
+        </div>
+        <div class="tip-list">
+          <div class="tip-item">
+            <span>1. Lisää vähintään 2–3 kuvaa eri kulmista — hyvä kuva tuplaa yhteydenotot.</span>
+          </div>
+          <div class="tip-item">
+            <span>2. Tarkat otsikot löytyvät hakutuloksista tehokkaammin.</span>
+          </div>
+          <div class="tip-item">
+            <span>3. Lisää kaupunginosa, niin lähellä olijat löytävät sinut helpommin.</span>
+          </div>
+          <div class="tip-item">
+            <span>4. Vastaa nopeasti — aktiiviset käyttäjät saavat enemmän yhteystietoja.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- SUCCESS -->
+<div class="success-overlay" id="successOverlay">
+  <div class="success-card">
+    <span class="success-icon">🎉</span>
+    <div class="success-title">Ilmoitus julkaistu!</div>
+    <div class="success-sub">Ilmoituksesi on nyt näkyvissä kaikille EcoShare-käyttäjille. Onnea myynnissä!</div>
+    <a href="./index.html" class="btn-primary" style="width:100%;justify-content:center;border-radius:var(--radius-lg);padding:14px">Palaa etusivulle</a>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let selectedType = null;
+
+/* ── TYPE SELECT ── */
+function selectType(type) {
+  selectedType = type;
+  document.querySelectorAll('.type-btn').forEach(b => {
+    b.classList.remove('selected-repair','selected-donate','selected-sell');
+  });
+  document.getElementById('type' + type.charAt(0).toUpperCase() + type.slice(1)).classList.add('selected-' + type);
+  updatePreview();
+  updateSteps();
+}
+
+/* ── CONDITION ── */
+function selectCondition(btn) {
+  document.querySelectorAll('.condition-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+}
+
+/* ── LIVE PREVIEW ── */
+const categoryEmojis = {
+  '☕ Kodinkoneet': '☕', '🛋️ Huonekalut': '🛋️', '🚲 Urheilu': '🚲',
+  '👕 Vaatteet': '👕', '📚 Kirjat': '📚', '🌿 Puutarha': '🌿',
+  '🔧 Työkalut': '🔧', '🎸 Soittimet': '🎸'
+};
+
+function updatePreview() {
+  const title = document.getElementById('titleInput').value.trim();
+  const cat   = document.getElementById('categorySelect').value;
+  document.getElementById('previewTitle').textContent = title || 'Otsikko näkyy tässä';
+  document.getElementById('previewEmoji').textContent = categoryEmojis[cat] || '📦';
+
+  const bgMap = {
+    '☕ Kodinkoneet': 'linear-gradient(135deg,#fff8f2,#ffe0c0)',
+    '🛋️ Huonekalut': 'linear-gradient(135deg,#f0f5ff,#d5e6ff)',
+    '🚲 Urheilu': 'linear-gradient(135deg,#f0fff4,#c6f0d4)',
+    '📚 Kirjat': 'linear-gradient(135deg,#f0f5ff,#d5e6ff)',
+    '🎸 Soittimet': 'linear-gradient(135deg,#f3e5f5,#e0c0f0)',
+  };
+  document.getElementById('previewEmoji').style.background = bgMap[cat] || 'linear-gradient(135deg,#f2f2f7,#e5e5ea)';
+  updateSteps();
+}
+
+document.getElementById('categorySelect').addEventListener('change', updatePreview);
+
+/* ── STEP INDICATOR ── */
+function updateSteps() {
+  const hasType  = selectedType !== null;
+  const hasTitle = document.getElementById('titleInput').value.trim().length > 0;
+  document.getElementById('step2dot').style.background = hasType  ? 'var(--green)' : 'var(--fill-3)';
+  document.getElementById('step3dot').style.background = hasTitle ? 'var(--green)' : 'var(--fill-3)';
+  const steps = [true, hasType, hasTitle].filter(Boolean).length;
+  document.getElementById('stepLabel').textContent = `Vaihe ${steps}/3`;
+}
+
+/* ── FILE UPLOAD ── */
+function handleDrag(e, over) {
+  e.preventDefault();
+  document.getElementById('uploadZone').classList.toggle('drag', over);
+}
+
+function handleDrop(e) {
+  e.preventDefault();
+  handleDrag(e, false);
+  addPreviews(Array.from(e.dataTransfer.files));
+}
+
+function handleFiles(e) { addPreviews(Array.from(e.target.files)); }
+
+function addPreviews(files) {
+  const strip = document.getElementById('previewStrip');
+  files.slice(0, 4).forEach(file => {
+    if (!file.type.startsWith('image/')) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = document.createElement('img');
+      img.className = 'preview-thumb';
+      img.src = e.target.result;
+      strip.insertBefore(img, strip.lastChild);
+    };
+    reader.readAsDataURL(file);
+  });
+  showToast(`📸  ${files.length} kuva lisätty`);
+}
+
+/* ── SUBMIT ── */
+function submitForm() {
+  const title = document.getElementById('titleInput').value.trim();
+  if (!title) { showToast('⚠️  Lisää otsikko ensin'); return; }
+  document.getElementById('successOverlay').classList.add('open');
+}
+
+function saveDraft() {
+  showToast('💾  Luonnos tallennettu');
+}
+
+/* ── TOAST ── */
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove('show'), 2800);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EcoShare — Rekisteröidy</title>
+<link rel="stylesheet" href="./style.css">
+<style>
+body { background: var(--bg-grouped); min-height: 100vh; display: flex; flex-direction: column; }
+
+.auth-nav {
+  height: 64px; display: flex; align-items: center; padding: 0 40px;
+  background: rgba(255,255,255,0.88);
+  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+}
+.auth-nav-inner {
+  max-width: 1200px; width: 100%; margin: 0 auto;
+  display: flex; align-items: center; justify-content: space-between;
+}
+
+.auth-center {
+  flex: 1; display: flex; align-items: center;
+  justify-content: center; padding: 48px 24px;
+}
+
+.auth-card {
+  background: white;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-md);
+  padding: 44px 44px 40px;
+  width: 100%; max-width: 460px;
+  animation: cardIn 0.4s cubic-bezier(.32,1.1,.64,1) both;
+}
+
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(20px) scale(0.98); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.card-logo { display: flex; align-items: center; gap: 9px; margin-bottom: 30px; }
+.card-logo-mark {
+  width: 36px; height: 36px; background: var(--green); border-radius: 10px;
+  display: grid; place-items: center; box-shadow: 0 3px 10px rgba(52,199,89,0.3);
+}
+.card-logo-mark svg { width: 20px; height: 20px; fill: white; }
+.card-logo-name { font-size: 19px; font-weight: 800; letter-spacing: -0.4px; }
+
+/* Step dots */
+.step-dots {
+  display: flex; align-items: center; gap: 6px; margin-bottom: 24px;
+}
+.step-dot {
+  height: 4px; border-radius: 99px; background: var(--fill-3);
+  transition: all 0.35s cubic-bezier(.34,1.3,.64,1);
+  flex: 1;
+}
+.step-dot.active { background: var(--green); }
+.step-dot.done   { background: var(--green-mid, #a8dfc1); }
+
+.reg-title { font-size: 22px; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 4px; }
+.reg-sub   { font-size: 14px; font-weight: 500; color: var(--text-3); margin-bottom: 26px; }
+
+/* Step forms */
+.step-form { display: none; flex-direction: column; gap: 14px; }
+.step-form.active { display: flex; animation: formIn 0.32s ease both; }
+@keyframes formIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Fields */
+.rf { display: flex; flex-direction: column; gap: 6px; }
+.rl { font-size: 13px; font-weight: 700; color: var(--text-2); }
+.rl .req { color: var(--red); margin-left: 2px; }
+
+.ri-wrap { position: relative; }
+.ri-icon {
+  position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+  color: var(--text-4); width: 17px; height: 17px; pointer-events: none;
+}
+.ri {
+  width: 100%; height: 50px;
+  background: var(--fill-1); border: 1.5px solid transparent;
+  border-radius: var(--radius);
+  padding: 0 44px 0 44px;
+  font-size: 15px; font-weight: 500; font-family: var(--font); color: var(--text-1);
+  outline: none; transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+}
+.ri::placeholder { color: var(--text-4); }
+.ri:focus { background: white; border-color: var(--green); box-shadow: 0 0 0 4px rgba(52,199,89,0.12); }
+
+.ri-eye {
+  position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+  background: none; border: none; cursor: pointer; color: var(--text-4);
+  padding: 4px; border-radius: 6px; display: grid; place-items: center; transition: color 0.15s;
+}
+.ri-eye:hover { color: var(--text-2); }
+.ri-eye svg { width: 16px; height: 16px; }
+
+.ri-select {
+  width: 100%; height: 50px;
+  background: var(--fill-1) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23aeaeb2' stroke-width='2.5' stroke-linecap='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat right 14px center;
+  border: 1.5px solid transparent; border-radius: var(--radius);
+  padding: 0 36px 0 44px;
+  font-size: 15px; font-weight: 500; font-family: var(--font); color: var(--text-1);
+  outline: none; -webkit-appearance: none; cursor: pointer;
+  transition: border-color 0.2s, background-color 0.2s, box-shadow 0.2s;
+}
+.ri-select:focus { background-color: white; border-color: var(--green); box-shadow: 0 0 0 4px rgba(52,199,89,0.12); }
+
+.field-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+/* Password strength */
+.pw-strength { margin-top: 6px; }
+.pw-strength-bar { height: 4px; border-radius: 99px; background: var(--fill-2); overflow: hidden; margin-bottom: 4px; }
+.pw-strength-fill { height: 100%; border-radius: 99px; width: 0; transition: width 0.4s ease, background 0.4s; background: var(--red); }
+.pw-strength-text { font-size: 11.5px; font-weight: 600; color: var(--text-4); }
+
+/* Interest chips */
+.interests { display: flex; flex-wrap: wrap; gap: 8px; }
+.interest-chip {
+  padding: 7px 13px; border: 1.5px solid var(--border);
+  border-radius: var(--radius-pill); background: white;
+  font-size: 13px; font-weight: 600; color: var(--text-2);
+  cursor: pointer; transition: all 0.18s cubic-bezier(.34,1.3,.64,1);
+}
+.interest-chip:hover { border-color: var(--green); color: var(--green); transform: translateY(-1px); }
+.interest-chip.picked { background: var(--green-light); border-color: var(--green); color: var(--green-dark); }
+
+/* Terms */
+.terms-check {
+  display: flex; align-items: flex-start; gap: 10px;
+  background: var(--fill-1); border-radius: var(--radius); padding: 13px 14px;
+}
+.terms-check input { margin-top: 2px; accent-color: var(--green); flex-shrink: 0; width: 16px; height: 16px; cursor: pointer; }
+.terms-text { font-size: 13px; font-weight: 500; color: var(--text-2); line-height: 1.5; }
+.terms-text a { color: var(--green); font-weight: 600; text-decoration: none; }
+
+/* Nav buttons */
+.step-nav { display: flex; gap: 10px; margin-top: 4px; }
+
+.step-next {
+  flex: 1; height: 52px;
+  background: var(--green); color: white;
+  border: none; border-radius: var(--radius-lg);
+  font-size: 16px; font-weight: 700; font-family: var(--font);
+  cursor: pointer; letter-spacing: -0.2px;
+  box-shadow: 0 4px 16px rgba(52,199,89,0.3);
+  transition: background 0.15s, transform 0.2s cubic-bezier(.34,1.56,.64,1), box-shadow 0.15s;
+  display: flex; align-items: center; justify-content: center; gap: 7px;
+}
+.step-next:hover { background: #2fb350; transform: translateY(-2px); box-shadow: 0 7px 22px rgba(52,199,89,0.38); }
+.step-next:active { transform: scale(0.97); }
+
+.step-back {
+  height: 52px; width: 52px;
+  background: var(--fill-1); border: none; border-radius: var(--radius-lg);
+  cursor: pointer; display: grid; place-items: center; color: var(--text-2);
+  transition: background 0.15s;
+}
+.step-back:hover { background: var(--fill-2); }
+.step-back svg { width: 17px; height: 17px; }
+
+.auth-bottom { text-align: center; margin-top: 22px; font-size: 14px; font-weight: 500; color: var(--text-3); }
+.auth-bottom a { color: var(--green); font-weight: 700; text-decoration: none; }
+.auth-bottom a:hover { text-decoration: underline; }
+
+.auth-footer {
+  background: white; border-top: 1px solid var(--border);
+  padding: 16px 40px; text-align: center;
+  font-size: 12px; font-weight: 500; color: var(--text-4);
+  display: flex; align-items: center; justify-content: center; gap: 20px;
+}
+.auth-footer a { color: var(--text-4); text-decoration: none; }
+.auth-footer a:hover { color: var(--text-2); }
+</style>
+</head>
+<body>
+
+<nav class="auth-nav">
+  <div class="auth-nav-inner">
+    <a href="./index.html" class="nav-logo" style="text-decoration:none">
+      <div class="nav-logo-mark">
+        <svg viewBox="0 0 24 24"><path d="M17 8C8 10 5.9 16.17 3.82 19.5c-.19.31.27.73.54.43C5.07 18.5 7.34 17 9 17c1.66 0 2.99 1.5 5 1.5 4 0 7-3.5 7-7 0-.47-.09-.92-.22-1.35C19.48 9.37 18.34 8 17 8z"/></svg>
+      </div>
+      <span class="nav-logo-text">EcoShare</span>
+    </a>
+    <div style="display:flex;align-items:center;gap:10px">
+      <span style="font-size:13.5px;font-weight:500;color:var(--text-3)">Onko sinulla jo tili?</span>
+      <a href="./kirjaudu.html" class="btn-secondary" style="padding:8px 18px;font-size:13.5px">Kirjaudu sisään</a>
+    </div>
+  </div>
+</nav>
+
+<div class="auth-center">
+  <div class="auth-card">
+
+    <div class="card-logo">
+      <div class="card-logo-mark">
+        <svg viewBox="0 0 24 24"><path d="M17 8C8 10 5.9 16.17 3.82 19.5c-.19.31.27.73.54.43C5.07 18.5 7.34 17 9 17c1.66 0 2.99 1.5 5 1.5 4 0 7-3.5 7-7 0-.47-.09-.92-.22-1.35C19.48 9.37 18.34 8 17 8z"/></svg>
+      </div>
+      <span class="card-logo-name">EcoShare</span>
+    </div>
+
+    <!-- Progress bar -->
+    <div class="step-dots">
+      <div class="step-dot active" id="dot1"></div>
+      <div class="step-dot" id="dot2"></div>
+      <div class="step-dot" id="dot3"></div>
+    </div>
+
+    <div class="reg-title" id="stepTitle">Rekisteröityminen</div>
+    <div class="reg-sub"   id="stepSub">Luo tili ilmaiseksi.</div>
+
+    <!-- ── STEP 1 ── -->
+    <div class="step-form active" id="form1">
+      <div class="field-row2">
+        <div class="rf">
+          <label class="rl">Etunimi <span class="req">*</span></label>
+          <div class="ri-wrap">
+            <svg class="ri-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <input class="ri" type="text" placeholder="Mikko">
+          </div>
+        </div>
+        <div class="rf">
+          <label class="rl">Sukunimi <span class="req">*</span></label>
+          <div class="ri-wrap">
+            <svg class="ri-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <input class="ri" type="text" placeholder="Salminen">
+          </div>
+        </div>
+      </div>
+
+      <div class="rf">
+        <label class="rl">Sähköpostiosoite <span class="req">*</span></label>
+        <div class="ri-wrap">
+          <svg class="ri-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>
+          </svg>
+          <input class="ri" type="email" placeholder="mikko@esimerkki.fi">
+        </div>
+      </div>
+
+      <div class="rf">
+        <label class="rl">Käyttäjänimi <span class="req">*</span></label>
+        <div class="ri-wrap">
+          <svg class="ri-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <input class="ri" type="text" placeholder="@mikko_hki">
+        </div>
+      </div>
+
+      <div class="step-nav">
+        <button class="step-next" onclick="nextStep(2)">
+          Jatka
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- ── STEP 2 ── -->
+    <div class="step-form" id="form2">
+      <div class="rf">
+        <label class="rl">Kaupunki <span class="req">*</span></label>
+        <div class="ri-wrap">
+          <svg class="ri-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          <select class="ri-select">
+            <option value="">Valitse kaupunki...</option>
+            <option>Helsinki</option><option>Espoo</option><option>Vantaa</option>
+            <option>Tampere</option><option>Turku</option><option>Oulu</option>
+            <option>Jyväskylä</option><option>Kuopio</option><option>Lahti</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="rf">
+        <label class="rl">Salasana <span class="req">*</span></label>
+        <div class="ri-wrap">
+          <svg class="ri-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+          <input class="ri" type="password" placeholder="Min. 8 merkkiä" id="pw1" oninput="checkStrength(this.value)">
+          <button class="ri-eye" onclick="togglePw('pw1',this)" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+        <div class="pw-strength">
+          <div class="pw-strength-bar"><div class="pw-strength-fill" id="strengthFill"></div></div>
+          <div class="pw-strength-text" id="strengthText">Syötä salasana</div>
+        </div>
+      </div>
+
+      <div class="rf">
+        <label class="rl">Vahvista salasana <span class="req">*</span></label>
+        <div class="ri-wrap">
+          <svg class="ri-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+          <input class="ri" type="password" placeholder="Toista salasana" id="pw2">
+          <button class="ri-eye" onclick="togglePw('pw2',this)" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="step-nav">
+        <button class="step-back" onclick="nextStep(1)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <button class="step-next" onclick="nextStep(3)">
+          Jatka
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- ── STEP 3 ── -->
+    <div class="step-form" id="form3">
+      <div class="rf">
+        <label class="rl" style="margin-bottom:10px">Kiinnostuksesi (vapaaehtoinen)</label>
+        <div class="interests">
+          <div class="interest-chip" onclick="this.classList.toggle('picked')">☕ Kodinkoneet</div>
+          <div class="interest-chip" onclick="this.classList.toggle('picked')">🛋️ Huonekalut</div>
+          <div class="interest-chip" onclick="this.classList.toggle('picked')">🚲 Urheilu</div>
+          <div class="interest-chip" onclick="this.classList.toggle('picked')">👕 Vaatteet</div>
+          <div class="interest-chip" onclick="this.classList.toggle('picked')">📚 Kirjat</div>
+          <div class="interest-chip" onclick="this.classList.toggle('picked')">🌿 Puutarha</div>
+          <div class="interest-chip" onclick="this.classList.toggle('picked')">🔧 Työkalut</div>
+          <div class="interest-chip" onclick="this.classList.toggle('picked')">🎸 Soittimet</div>
+        </div>
+      </div>
+
+      <div class="terms-check">
+        <input type="checkbox" id="termsCheck">
+        <div class="terms-text">Hyväksyn <a href="#">käyttöehdot</a> ja <a href="#">tietosuojakäytännön</a>.</div>
+      </div>
+
+      <div class="step-nav">
+        <button class="step-back" onclick="nextStep(2)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <button class="step-next" onclick="submitReg()">Luo tili 🎉</button>
+      </div>
+    </div>
+
+    <div class="auth-bottom">
+      Onko sinulla jo tili? <a href="./kirjaudu.html">Kirjaudu sisään →</a>
+    </div>
+  </div>
+</div>
+
+<!-- SUCCESS -->
+<div style="position:fixed;inset:0;background:rgba(0,0,0,0.45);backdrop-filter:blur(10px);z-index:500;display:flex;align-items:center;justify-content:center;padding:24px;opacity:0;pointer-events:none;transition:opacity 0.25s" id="successOverlay">
+  <div style="background:white;border-radius:var(--radius-xl);padding:52px 44px;text-align:center;max-width:380px;width:100%;box-shadow:var(--shadow-xl);transform:scale(0.9);transition:transform 0.38s cubic-bezier(.32,1.2,.64,1)" id="successCard">
+    <div style="font-size:56px;margin-bottom:14px">🎉</div>
+    <div style="font-size:24px;font-weight:800;letter-spacing:-0.5px;margin-bottom:8px">Tervetuloa EcoShareen!</div>
+    <div style="font-size:15px;color:var(--text-3);font-weight:500;line-height:1.5;margin-bottom:26px">Tilisi on luotu onnistuneesti.</div>
+    <a href="./index.html" class="btn-primary" style="width:100%;justify-content:center;border-radius:var(--radius-lg);padding:14px;font-size:16px;display:flex">
+      Aloita pelastaminen →
+    </a>
+  </div>
+</div>
+
+<footer class="auth-footer">
+  <span>© 2025 EcoShare</span>
+  <a href="./tietoa.html">Tietoa meistä</a>
+  <a href="#">Tietosuoja</a>
+  <a href="#">Käyttöehdot</a>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let currentStep = 1;
+const titles = ['Rekisteröityminen', 'Sijainti & salasana', 'Viimeistely'];
+const subs   = ['Luo tili ilmaiseksi.', 'Kerro missä asut ja suojaa tilisi.', 'Kerro kiinnostuksistasi ja hyväksy ehdot.'];
+
+function nextStep(n) {
+  document.getElementById('form' + currentStep).classList.remove('active');
+  document.getElementById('dot' + currentStep).classList.replace('active', 'done');
+  currentStep = n;
+  const f = document.getElementById('form' + n);
+  if (f) f.classList.add('active');
+  const dot = document.getElementById('dot' + n);
+  if (dot) { dot.classList.remove('done'); dot.classList.add('active'); }
+  document.getElementById('stepTitle').textContent = titles[n - 1];
+  document.getElementById('stepSub').textContent   = subs[n - 1];
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function submitReg() {
+  if (!document.getElementById('termsCheck').checked) {
+    showToast('⚠️  Hyväksy käyttöehdot ensin'); return;
+  }
+  const o = document.getElementById('successOverlay');
+  const c = document.getElementById('successCard');
+  o.style.opacity = '1'; o.style.pointerEvents = 'all';
+  c.style.transform = 'scale(1)';
+}
+
+function checkStrength(v) {
+  const fill = document.getElementById('strengthFill');
+  const text = document.getElementById('strengthText');
+  let score = 0;
+  if (v.length >= 8) score++;
+  if (/[A-Z]/.test(v)) score++;
+  if (/[0-9]/.test(v)) score++;
+  if (/[^A-Za-z0-9]/.test(v)) score++;
+  const levels = [
+    { w:'0%',   c:'var(--fill-3)', t:'Syötä salasana' },
+    { w:'25%',  c:'var(--red)',    t:'Heikko' },
+    { w:'50%',  c:'var(--orange)', t:'Kohtalainen' },
+    { w:'75%',  c:'#007AFF',       t:'Hyvä' },
+    { w:'100%', c:'var(--green)',  t:'Vahva 🔒' }
+  ];
+  const l = v.length === 0 ? levels[0] : levels[Math.max(1, score)];
+  fill.style.width = l.w; fill.style.background = l.c;
+  text.style.color = l.c === 'var(--fill-3)' ? 'var(--text-4)' : l.c;
+  text.textContent = l.t;
+}
+
+function togglePw(id, btn) {
+  const input = document.getElementById(id);
+  const show = input.type === 'password';
+  input.type = show ? 'text' : 'password';
+  btn.querySelector('svg').innerHTML = show
+    ? '<line x1="1" y1="1" x2="23" y2="23" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M10.73 5.08A10.43 10.43 0 0112 5c7 0 11 8 11 8a18.45 18.45 0 01-2.16 3.19" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>'
+    : '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove('show'), 2800);
+}
+</script>
+</body>
+</html>
